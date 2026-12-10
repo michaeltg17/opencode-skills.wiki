@@ -1,8 +1,11 @@
 ## Adding or changing a skill
 
-1. Create `skills/<group>/<skill-id>/SKILL.md` with frontmatter `name`, `description` (the
-   description is what the model sees — without it the skill is not advertised), and your own
-   `version` for human tracking.
+1. Create `skills/<group>/<skill-id>/SKILL.md` with frontmatter `description` and, optionally,
+   `name`. The description is what the model sees — without it the skill is not advertised. The
+   loader reads **only** `name`, `description`, `metadata` and `disable-model-invocation`
+   (`packages/core/src/config/plugin/skill-file.ts`), so do not add other keys — `build-index.mjs`
+   rejects them. There is no version field: the generated index hash is the only version, and the
+   history of a skill is `git log --oneline -- skills/<group>/<id>/`.
 2. `node scripts/build-index.mjs` — regenerates every group index.
 3. Commit both. The version in `index.json` **must** change, because OpenCode refreshes its cache
    only when it differs; that is why it is a hash of the files and not something to hand-edit.
@@ -14,9 +17,9 @@
 ## Skill ids
 
 The skill id is the **directory name** (and the index entry's `name`), not the frontmatter `name`,
-which is only a display label. Keep it lowercase kebab-case. Renaming a skill id is a breaking
-change for every repo that names it in `AGENTS.md`, and with a floating URL the rename arrives in
-all of them at once — edit the consumers first.
+which is only a display label and may be omitted. Keep it lowercase kebab-case. Renaming a skill id
+is a breaking change for every repo that names it in `AGENTS.md`, and with a floating URL the
+rename arrives in all of them at once — edit the consumers first.
 
 A group whose subject is one skill names that skill after the group, so the path doubles:
 `skills/github-projects/github-projects/`. That is intended — the URL and the id say the same thing,
@@ -38,9 +41,15 @@ for the same request.
 
 ## Checks
 
-- `node scripts/build-index.mjs --check` — fails if any `index.json` is stale; CI runs it on every
-  push to `main`.
-- The builder rejects a `SKILL.md` with no line breaks: a flattened file is skipped silently by the
-  scanner, which is the nastiest failure this repo can produce.
-- `.gitattributes` pins LF endings so bytes, and therefore the generated versions, do not shift
-  between machines.
+`node scripts/build-index.mjs --check` runs on every push to `main` and fails when:
+
+- an `index.json` is stale — run the builder and commit it;
+- a group directory holds a loose file, or a skill id is not lowercase kebab-case;
+- a `SKILL.md` has **no line breaks** — a flattened file (the classic `PowerShell -replace "\r\n",
+  "\n"` mistake) parses as no frontmatter and is skipped silently by the scanner, which makes it the
+  nastiest failure this repo can produce;
+- frontmatter carries a key the loader never reads (an invented `version:` counter, for example),
+  sets `name` to something other than the folder name, or has no `description`.
+
+`.gitattributes` pins LF endings so bytes, and therefore the generated versions, do not shift between
+machines.

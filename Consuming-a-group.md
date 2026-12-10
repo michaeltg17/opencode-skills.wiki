@@ -27,6 +27,25 @@ picks up the current skill on its next config load and nobody has to bump anythi
 - **It is a soft network dependency.** A failed pull is only a warning in the log
   (`failed to load skill source`) and the skill is simply absent.
 
+## What am I actually running?
+
+With a floating URL, `opencode.json` never changes, so a repo's own `git log` will not show that its
+tooling moved. The trail lives in the catalog (`git log --oneline -- skills/<group>/`), and the only
+local signals are these:
+
+```powershell
+# the stamp of what is installed here
+Get-Content ~\.cache\opencode\skills\*\github-projects\.opencode-version
+# the stamp of what is current upstream
+(Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/michaeltg17/opencode-skills/main/skills/github-projects/index.json").Content | Select-String '"version"'
+# what the server actually loaded, and from which URL
+Select-String -Path ~\.local\share\opencode\log\opencode.log -Pattern 'skills rescanned' | Select-Object -Last 1
+```
+
+Equal stamps mean this machine is current; a differing pair means the config has not been reloaded
+yet (`opencode reload`, or a new session). The log line is the authoritative one — it lists both the
+sources the scanner used and the skill ids that loaded.
+
 ## The two rules that replace pinning
 
 Floating buys "always current, nothing to remember" and pays for it with two obligations:
