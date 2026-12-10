@@ -38,7 +38,7 @@ dev cycle. Nothing else under `E:\1\Repos` has a cycle that needs one.
 
 ## Pages
 
-- [Consuming a group](Consuming-a-group) — the opt-in URL, floating on `main`, the cache and
+- [Consuming a group](https://github.com/michaeltg17/opencode-skills/wiki/Consuming-a-group) — the opt-in URL, floating on `main`, the cache and
   refresh mechanics, the two rules that replace pinning.
-- [Publishing a skill](Publishing-a-skill) — adding or changing a skill, the generated index and
+- [Publishing a skill](https://github.com/michaeltg17/opencode-skills/wiki/Publishing-a-skill) — adding or changing a skill, the generated index and
   why its version must change, skill-id rules, CI.

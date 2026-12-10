@@ -9,7 +9,7 @@
    CI fails when the index is stale.
 4. Push. That hash is the whole delivery mechanism: every repo on the `main` URL picks the change
    up at its next config load, with nothing to bump. Not while a dev cycle is running — see
-   [Consuming a group](Consuming-a-group), rule 2.
+   [Consuming a group](https://github.com/michaeltg17/opencode-skills/wiki/Consuming-a-group), rule 2.
 
 ## Skill ids
 
