@@ -16,7 +16,9 @@ picks up the current skill on its next config load and nobody has to bump anythi
 ## What "always current" actually means
 
 - **The pull happens on config load** — startup, `opencode reload`, or a config change. Not on a
-  timer, and not mid-session.
+  timer, and not mid-session. Editing a file under `<repo>/.opencode/skills/` rescans the local
+  folders but does **not** re-pull URL sources: to force it by hand, run `opencode reload` in that
+  repo (or start a new session).
 - **The content hash in `index.json` is the delivery mechanism.** It changes, OpenCode replaces
   the files in the shared cache. A skill that changes without its version changing stays frozen in
   every cache, which is why the version is a hash and never hand-edited.
